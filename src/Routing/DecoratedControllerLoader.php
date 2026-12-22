@@ -6,6 +6,7 @@ namespace tthe\Bagatelle\Routing;
 
 use Symfony\Component\Routing\Loader\AttributeClassLoader;
 use Symfony\Component\Routing\Route;
+use tthe\Bagatelle\Middleware\Attribute\Middleware;
 
 class DecoratedControllerLoader extends AttributeClassLoader
 {
@@ -36,6 +37,9 @@ class DecoratedControllerLoader extends AttributeClassLoader
                 [$class, $method]
             )
         );
+
+        // Make sure Middleware decorators runs last.
+        usort($attributes, fn(\ReflectionAttribute $a) => $a->getName() === Middleware::class ? 1 : 0);
 
         foreach ($attributes as $attribute) {
             $attribute->newInstance()->decorate($route);
