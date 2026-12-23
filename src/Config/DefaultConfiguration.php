@@ -56,8 +56,11 @@ use tthe\Bagatelle\Http\BasicAuth;
 use tthe\Bagatelle\Http\CORS;
 use tthe\Bagatelle\Middleware\MiddlewareHandler;
 use tthe\Bagatelle\Routing\DecoratedControllerLoader;
+use tthe\Bagatelle\Templates\BagatelleTwigExtension;
+use Twig\Extension\AttributeExtension;
 use Twig\Loader\FilesystemLoader as TwigFilesystemLoader;
 use Twig\Loader\LoaderInterface;
+use Twig\RuntimeLoader\ContainerRuntimeLoader;
 use function DI\create;
 use function DI\get;
 
@@ -187,7 +190,12 @@ class DefaultConfiguration
                     $cacheDir = $c->get('app.root') . '/' . $_ENV['CACHE_TEMPLATES'];
                 }
                 $options = ['cache' => $cacheDir ?? false];
-                return new \Twig\Environment($loader, $options);
+                $twig = new \Twig\Environment($loader, $options);
+
+                $twig->addExtension(new AttributeExtension(BagatelleTwigExtension::class));
+                $twig->addRuntimeLoader(new ContainerRuntimeLoader($c));
+
+                return $twig;
             },
         ];
     }
