@@ -10,7 +10,6 @@ use Psr\Container\ContainerInterface;
 use Psr\EventDispatcher\EventDispatcherInterface as PsrEventDispatcherInterface;
 use Psr\Http\Message\RequestFactoryInterface;
 use Psr\Http\Message\ResponseFactoryInterface;
-use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestFactoryInterface;
 use Psr\Http\Message\StreamFactoryInterface;
 use Psr\Http\Message\UploadedFileFactoryInterface;
@@ -33,13 +32,10 @@ use Symfony\Component\Console\CommandLoader\ContainerCommandLoader;
 use Symfony\Component\Console\EventListener\ErrorListener as ConsoleErrorListener;
 use Symfony\Component\EventDispatcher\EventDispatcher;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
-use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpKernel\Controller\ArgumentResolver;
 use Symfony\Component\HttpKernel\Controller\ArgumentResolver\BackedEnumValueResolver;
 use Symfony\Component\HttpKernel\Controller\ArgumentResolverInterface;
-use Symfony\Component\HttpKernel\Controller\ValueResolverInterface;
-use Symfony\Component\HttpKernel\ControllerMetadata\ArgumentMetadata;
 use Symfony\Component\HttpKernel\EventListener\ErrorListener as HttpErrorListener;
 use Symfony\Component\HttpKernel\EventListener\RouterListener;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
@@ -56,6 +52,7 @@ use tthe\Bagatelle\Http\BasicAuth;
 use tthe\Bagatelle\Http\CORS;
 use tthe\Bagatelle\Middleware\MiddlewareHandler;
 use tthe\Bagatelle\Routing\DecoratedControllerLoader;
+use tthe\Bagatelle\Routing\PsrResponseResolver;
 use tthe\Bagatelle\Templates\BagatelleTwigExtension;
 use Twig\Extension\AttributeExtension;
 use Twig\Loader\FilesystemLoader as TwigFilesystemLoader;
@@ -150,28 +147,6 @@ class DefaultConfiguration
                     get(ResponseFactoryInterface::class)
                 ),
             HttpFoundationFactoryInterface::class => create(HttpFoundationFactory::class),
-            'bagatelle.http.psr-response-resolver' => function (ResponseFactoryInterface $rf, StreamFactoryInterface $sf) {
-                /**
-                 * Anonymous class that creates a new PSR-7 HTTP Response with an empty stream, using PSR-17 factory interfaces.
-                 * Used when type hinting ResponseInterface in controller actions.
-                 * (So that you don't have to rely on factories or implementations in your controllers.)
-                 */
-                return new class ($rf, $sf) implements ValueResolverInterface {
-                    public function __construct(
-                        private ResponseFactoryInterface $responseFactory,
-                        private StreamFactoryInterface   $streamFactory
-                    ) {}
-
-                    public function resolve(Request $request, ArgumentMetadata $argument): iterable
-                    {
-                        if ($argument->getType() == ResponseInterface::class) {
-                            yield $this->responseFactory
-                                ->createResponse()
-                                ->withBody($this->streamFactory->createStream());
-                        }
-                    }
-                };
-            },
         ];
     }
 
@@ -247,7 +222,7 @@ class DefaultConfiguration
             ArgumentResolverInterface::class => function (ContainerInterface $c) {
                 $enumResolver = $c->get(BackedEnumValueResolver::class);
                 $psrRequestResolver = $c->get(PsrServerRequestResolver::class);
-                $psrResponseResolver = $c->get('bagatelle.http.psr-response-resolver');
+                $psrResponseResolver = $c->get(PsrResponseResolver::class);
                 $resolvers = array_merge(
                     [$enumResolver, $psrRequestResolver, $psrResponseResolver],
                     ArgumentResolver::getDefaultArgumentValueResolvers()
