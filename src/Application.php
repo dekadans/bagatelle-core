@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace tthe\Bagatelle;
 
 use Dotenv\Dotenv;
-use Dotenv\Exception\InvalidPathException;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\ContainerInterface;
 use Psr\Container\NotFoundExceptionInterface;
@@ -57,19 +56,8 @@ class Application
     {
         // Load environment variables
         $env = Dotenv::createImmutable($this->appRoot);
-        try {
-            $env->load();
-        } catch (InvalidPathException) {
-            echo "No .env file found at $this->appRoot";
-            exit();
-        }
-
-        foreach (['PATH_CONTAINER', 'PATH_CONTROLLERS', 'PATH_COMMANDS', 'PATH_TEMPLATES'] as $var) {
-            if (empty($_ENV[$var])) {
-                echo "Environment variable '$var' must be set.";
-                exit();
-            }
-        }
+        $env->safeLoad();
+        $env->required(['PATH_CONTAINER', 'PATH_CONTROLLERS', 'PATH_COMMANDS', 'PATH_TEMPLATES']);
 
         $this->container = require $this->appRoot . '/' . $_ENV['PATH_CONTAINER'];
         $this->dispatcher = $this->service(EventDispatcherInterface::class);
@@ -78,8 +66,20 @@ class Application
         date_default_timezone_set($this->config('app.timezone'));
 
         set_error_handler(function (int $level, string $message, string $file, int $line) {
-            $this->logger->warning("PHP Notice: $message", [
-                'level' => $level,
+            if (!(error_reporting() & $level)) {
+                return false;
+            }
+
+            $title = [
+                E_WARNING => 'E_WARNING', E_NOTICE => 'E_NOTICE', E_DEPRECATED => 'E_DEPRECATED',
+                E_USER_ERROR => 'E_USER_ERROR', E_USER_WARNING => 'E_USER_WARNING',
+                E_USER_NOTICE => 'E_USER_NOTICE', E_USER_DEPRECATED => 'E_USER_DEPRECATED',
+            ][$level] ?? 'Error';
+
+            $loglevel = str_contains($title, 'NOTICE') ? 'Notice' : 'Warning';
+
+            $this->logger->log($loglevel, "PHP $loglevel: $message", [
+                'level' => $title,
                 'file' => $file,
                 'line' => $line,
             ]);
