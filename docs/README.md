@@ -59,6 +59,8 @@ php bin/console.php
 
 Everything you write goes in `src/` (namespace `App\`). Controllers and commands are discovered automatically, so there is nothing to register.
 
+The default project structure is defined in the [template project](https://github.com/dekadans/bagatelle).
+
 ### Controllers
 
 ```php
