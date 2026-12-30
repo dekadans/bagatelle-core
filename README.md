@@ -1,3 +1,7 @@
-# bagatelle-core
+# Bagatelle
 
-The library of custom components for the [Bagatelle](https://github.com/dekadans/bagatelle) bundle.
+`tthe/bagatelle-core`
+
+The library of custom components for the Bagatelle micro framework.
+
+[Read the documentation and how to get started here.](docs/README.md).
