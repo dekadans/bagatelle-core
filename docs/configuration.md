@@ -2,7 +2,7 @@
 
 Bagatelle is configured in two places:
 
-- `.env` for values that differ between environments (paths, log level, credentials).
+- `.env` for values that differ between environments (log levels, credentials).
 - `config/container.php` for everything else. It is plain PHP and defines the [PHP-DI](https://php-di.org/doc/) container, including application settings.
 
 ## Environment variables
@@ -13,9 +13,6 @@ The `.env` file is the default way to configure the environment.
 |------------------------------------------|------------------------------------------------------------------------------------------------------|
 | `APP_ENV`                                | `dev` shows error details and stack traces. Anything else is treated as production.                  |
 | `PATH_CONTAINER`                         | Container configuration file. Default `config/container.php`.                                        |
-| `PATH_CONTROLLERS`                       | Where controllers are discovered. Default `src/Controllers`.                                         |
-| `PATH_COMMANDS`                          | Where console commands are discovered. Default `src/Commands`.                                       |
-| `PATH_TEMPLATES`                         | Twig templates. Default `src/Templates`.                                                             |
 | `LOG_LEVEL`                              | Minimum level to log for HTTP requests. Default `info`.                                              |
 | `LOG_STREAM`                             | Where to log: `php://stderr` (default), another stream, or a file path relative to the project root. |
 | `CACHE_*`                                | Optional cache directories, see [Caching](#caching).                                                 |
@@ -27,16 +24,19 @@ The four `PATH_*` variables must be set. Add your own variables freely and docum
 
 These keys in `config/container.php` control the application:
 
-| Key                             | Description                                               |
-|---------------------------------|-----------------------------------------------------------|
-| `app.timezone`                  | Default timezone, e.g. `UTC` or `Europe/Stockholm`.       |
-| `app.http.subscribers`          | Event subscribers for web requests.                       |
-| `app.console.subscribers`       | Event subscribers for console commands.                   |
-| `app.http.logger`               | Factory returning the PSR-3 logger used for web requests. |
-| `app.console.logger`            | Factory returning the PSR-3 logger used for commands.     |
-| `app.http.logger.client-errors` | Log level for 4xx exceptions. Default `notice`.           |
-| `app.http.error-handler`        | Controller that renders uncaught exceptions.              |
-| `app.console.name`              | Name of the console application.                          |
+| Key                             | Description                                                    |
+|---------------------------------|----------------------------------------------------------------|
+| `app.controllers`               | Where controllers are discovered. Default `src/Controllers`.   |
+| `app.commands`                  | Where console commands are discovered. Default `src/Commands`. |
+| `app.templates`                 | Twig templates. Default `src/Templates`.                       |
+| `app.timezone`                  | Default timezone, e.g. `UTC` or `Europe/Stockholm`.            |
+| `app.http.subscribers`          | Event subscribers for web requests.                            |
+| `app.console.subscribers`       | Event subscribers for console commands.                        |
+| `app.http.logger`               | Factory returning the PSR-3 logger used for web requests.      |
+| `app.console.logger`            | Factory returning the PSR-3 logger used for commands.          |
+| `app.http.logger.client-errors` | Log level for 4xx exceptions. Default `notice`.                |
+| `app.http.error-handler`        | Controller that renders uncaught exceptions.                   |
+| `app.console.name`              | Name of the console application.                               |
 
 Settings of your own are just more container keys.
 
