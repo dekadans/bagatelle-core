@@ -57,7 +57,7 @@ class Application
         // Load environment variables
         $env = Dotenv::createImmutable($this->appRoot);
         $env->safeLoad();
-        $env->required(['PATH_CONTAINER', 'PATH_CONTROLLERS', 'PATH_COMMANDS', 'PATH_TEMPLATES']);
+        $env->required(['PATH_CONTAINER']);
 
         $this->container = require $this->appRoot . '/' . $_ENV['PATH_CONTAINER'];
         $this->dispatcher = $this->service(EventDispatcherInterface::class);

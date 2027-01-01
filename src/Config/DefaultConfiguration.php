@@ -153,8 +153,10 @@ class DefaultConfiguration
     public static function templating(): array
     {
         return [
+            'app.templates' => null,
             LoaderInterface::class => function (ContainerInterface $c) {
-                $templateDir = $c->get('app.root') . '/' . $_ENV['PATH_TEMPLATES'];
+                $path = $c->get('app.templates') ?? $_ENV['PATH_TEMPLATES'];
+                $templateDir = $c->get('app.root') . '/' . $path;
                 $loader = new TwigFilesystemLoader($templateDir);
                 $loader->addPath(dirname(__DIR__) . '/Templates', 'bagatelle');
                 return $loader;
@@ -178,6 +180,7 @@ class DefaultConfiguration
     public static function routing(): array
     {
         return [
+            'app.controllers' => null,
             FileLocatorInterface::class => function (ContainerInterface $c) {
                 return new FileLocator($c->get('app.root'));
             },
@@ -187,8 +190,9 @@ class DefaultConfiguration
                 if (!empty($_ENV['CACHE_CONTROLLERS'])) {
                     $cacheDirectory = $c->get('app.root') . '/' . $_ENV['CACHE_CONTROLLERS'];
                 }
+                $path = $c->get('app.controllers') ?? $_ENV['PATH_CONTROLLERS'];
                 $options = ['cache_dir' => $cacheDirectory ?? null];
-                return new Router($loader, $_ENV['PATH_CONTROLLERS'], $options);
+                return new Router($loader, $path, $options);
             },
             UrlGeneratorInterface::class => get(RouterInterface::class),
         ];
@@ -235,6 +239,7 @@ class DefaultConfiguration
     public static function console(): array
     {
         return [
+            'app.commands' => null,
             ConsoleArgumentResolverInterface::class => function (ContainerInterface $c) {
                 $serviceValueResolver = new ServiceValueResolver($c);
                 $valueResolvers = array_merge(
@@ -247,7 +252,8 @@ class DefaultConfiguration
                 if (!empty($_ENV['CACHE_COMMANDS'])) {
                     $cachePath = $c->get('app.root') . '/' . $_ENV['CACHE_COMMANDS'];
                 }
-                return new ContainerCommandDefinitionLoader($locator, $_ENV['PATH_COMMANDS'], [
+                $path = $c->get('app.commands') ?? $_ENV['PATH_COMMANDS'];
+                return new ContainerCommandDefinitionLoader($locator, $path, [
                     'extra' => [RoutesCommand::class, ClearCacheCommand::class],
                     'cache' => $cachePath ?? null,
                 ]);
